@@ -1,0 +1,7 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+html { background: #0a0a0b; color: #d9dbe0; scroll-behavior: smooth; }
+body { font-family: ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.serif { font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; }
+.sheen { background: linear-gradient(100deg, #8d8f97 0%, #e8e9ec 40%, #c8b38a 60%, #8d8f97 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:focus-visible { outline: 1px solid #c8b38a; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
