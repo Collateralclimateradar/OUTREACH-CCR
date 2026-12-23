@@ -2,7 +2,7 @@ import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { db, emailMessages, followUps, institutions, prospects } from "../db";
 import { AppError, notFound } from "../errors";
 import { activity } from "../log";
-import { blockReason } from "./mail";
+import { blockReason, variables } from "./mail";
 import { getSettings } from "./settings";
 import { render } from "@/lib/domain";
 
@@ -17,10 +17,17 @@ export function list(status?: string) {
 
 type Input = { dueAt?: Date; priority?: string; nextAction?: string; subject?: string; body?: string };
 
+/** Fills in what is known. Anything unknown stays visible and blocks approval. */
+async function filled<T extends Input>(p: typeof prospects.$inferSelect, v: T): Promise<T> {
+  if (![v.subject, v.body].some((t) => t?.includes("{{"))) return v;
+  const vars = await variables(p);
+  return { ...v, ...(v.subject !== undefined ? { subject: render(v.subject, vars).text } : {}), ...(v.body !== undefined ? { body: render(v.body, vars).text } : {}) };
+}
+
 export async function create(v: Input & { prospectId: string; dueAt: Date }, userId: string) {
   const [p] = await db.select().from(prospects).where(eq(prospects.id, v.prospectId));
   if (!p) throw notFound("The prospect");
-  const [f] = await db.insert(followUps).values(v).returning();
+  const [f] = await db.insert(followUps).values(await filled(p, v)).returning();
   await activity({ prospectId: p.id, institutionId: p.institutionId, userId, type: "follow_up", summary: `Follow-up planned: ${f.nextAction}` });
   return f;
 }
@@ -32,6 +39,9 @@ async function queued(id: string) {
 
 /** Any edit withdraws approval: what goes out is always the text that was approved. */
 export async function update(id: string, v: Input & { status?: "done" | "cancelled" | "pending" }) {
+  const [owner] = await db.select({ p: prospects }).from(followUps).innerJoin(prospects, eq(prospects.id, followUps.prospectId)).where(eq(followUps.id, id));
+  if (!owner) throw notFound("The follow-up");
+  v = await filled(owner.p, v);
   const m = await queued(id);
   if (m && ["sending", "sent", "uncertain"].includes(m.status)) throw new AppError("The email for this follow-up has already gone out.", 409);
   if (m) await db.delete(emailMessages).where(and(eq(emailMessages.id, m.id), sql`${emailMessages.status} in ('queued','cancelled','failed')`));

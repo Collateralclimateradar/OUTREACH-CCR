@@ -3,14 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "engines": {
-    "node": ">=22"
+    "node": ">=22.9"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "npm run db:migrate && next dev",
     "build": "next build",
-    "start": "node scripts/migrate.mjs && next start",
+    "start": "node --env-file-if-exists=.env scripts/migrate.mjs && next start",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node scripts/migrate.mjs",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: ccr-outreach
+    runtime: node
+    plan: starter # Free instances sleep, which would stop scheduled sending.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ccr-outreach-db
+          property: connectionString
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: SETUP_TOKEN
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_ALLOWED_EMAIL
+        sync: false
+databases:
+  - name: ccr-outreach-db
+    plan: basic-256mb
+    postgresMajorVersion: "16"
+    ipAllowList: []

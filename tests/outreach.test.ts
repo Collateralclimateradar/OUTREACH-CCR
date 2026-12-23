@@ -253,3 +253,16 @@ test("dashboard and analytics match the records", async () => {
   expect(r.conversion).toMatchObject({ contacted: 2, replied: 1, met: 0 });
   expect(r.daily).toHaveLength(30);
 });
+
+test("placeholders in a follow-up are filled in when it is saved, so it can be approved", async () => {
+  const { token } = await user();
+  const p = await person({ firstName: "Mona" });
+  const made = await api("POST", "/follow-ups", { token, body: { prospectId: p.id, dueAt: new Date(Date.now() + 864e5).toISOString(), subject: "For {{first_name}}", body: "Dear {{first_name}}, {{sender_name}}. {{context}}" } });
+  expect(made.body.subject).toBe("For Mona");
+  // Unknown details stay visible, and still block approval.
+  expect(made.body.body).toBe("Dear Mona, Founder. {{context}}");
+  expect((await api("POST", `/follow-ups/${made.body.id}/approve`, { token })).status).toBe(422);
+  const edited = await api("PATCH", `/follow-ups/${made.body.id}`, { token, body: { body: "Hello {{first_name}}" } });
+  expect(edited.body.body).toBe("Hello Mona");
+  expect((await api("POST", `/follow-ups/${made.body.id}/approve`, { token })).status).toBe(200);
+});

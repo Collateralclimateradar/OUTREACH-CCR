@@ -1,7 +1,64 @@
-@tailwind base; @tailwind components; @tailwind utilities;
-html { background: #0a0a0b; color: #d9dbe0; scroll-behavior: smooth; }
-body { font-family: ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-.serif { font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; }
-.sheen { background: linear-gradient(100deg, #8d8f97 0%, #e8e9ec 40%, #c8b38a 60%, #8d8f97 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-:focus-visible { outline: 1px solid #c8b38a; outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #0a0a0b;
+  --color-panel: #121215;
+  --color-raised: #1a1a1e;
+  --color-line: #2a2a2f;
+  --color-edge: #6d6f78;
+  --color-platinum: #d9dbe0;
+  --color-silver: #a2a4ac;
+  --color-champagne: #c8b38a;
+  --color-good: #8fbf9a;
+  --color-warn: #e0b365;
+  --color-bad: #e58a80;
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Bodoni Moda Variable", "Didot", Georgia, serif;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+}
+
+@layer base {
+  html { background: var(--color-obsidian); color: var(--color-platinum); color-scheme: dark; }
+  body { -webkit-font-smoothing: antialiased; font-feature-settings: "tnum"; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  button, [role="button"], summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  ::selection { background: #c8b38a40; }
+  :focus-visible { outline: 2px solid var(--color-champagne); outline-offset: 2px; }
+  * { scrollbar-width: thin; scrollbar-color: #3a3a40 transparent; }
+}
+
+@layer components {
+  .sheen { background: linear-gradient(100deg, #a2a4ac 0%, #f0f1f3 38%, #c8b38a 62%, #a2a4ac 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .field { width: 100%; min-height: 2.75rem; padding: .55rem .8rem; background: var(--color-obsidian); border: 1px solid var(--color-edge); border-radius: 4px; color: var(--color-platinum); font-size: 1rem; transition: border-color .2s; }
+  .field:hover { border-color: var(--color-silver); }
+  .field:focus { outline: none; border-color: var(--color-champagne); box-shadow: 0 0 0 1px var(--color-champagne); }
+  .field::placeholder { color: #85878f; }
+  textarea.field { line-height: 1.6; resize: vertical; }
+  @media (min-width: 1024px) { .field { min-height: 2.5rem; font-size: .925rem; } }
+}
+
+dialog { color: inherit; opacity: 0; transform: translateY(10px); transition: opacity .22s var(--ease-out), transform .22s var(--ease-out), overlay .22s allow-discrete, display .22s allow-discrete; }
+dialog[open] { opacity: 1; transform: none; }
+@starting-style { dialog[open] { opacity: 0; transform: translateY(10px); } }
+dialog::backdrop { background: rgb(5 5 6 / .72); backdrop-filter: blur(6px); }
+
+.page-in { animation: page-in .35s var(--ease-out); }
+@keyframes page-in { from { opacity: 0; } }
+.toast-in { animation: toast-in .28s var(--ease-out); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-12px); } }
+.skeleton { background: linear-gradient(90deg, #17171a 25%, #212126 50%, #17171a 75%); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; border-radius: 4px; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Opening screen: the minute track draws once, the hand makes one pass, then everything rests. */
+.track { stroke-dasharray: 1; animation: track 1.5s var(--ease-out) both; }
+@keyframes track { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.hand { transform-origin: 200px 200px; animation: hand 2.2s cubic-bezier(.45, 0, .15, 1) both; }
+@keyframes hand { from { transform: rotate(-150deg); opacity: 0; } 15% { opacity: 1; } to { transform: rotate(var(--rest, 60deg)); } }
+@media (orientation: portrait) { .hand { --rest: 30deg; } }
+.settle { animation: settle .9s .75s var(--ease-out) both; }
+@keyframes settle { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::backdrop { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
