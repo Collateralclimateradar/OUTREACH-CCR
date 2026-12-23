@@ -25,6 +25,6 @@ export default function Bank({ params }: { params: Promise<{ id: string }> }) {
       </div>
     </div>
     <BankForm open={edit} onClose={() => setEdit(false)} onSaved={r.reload} value={b} /><ProspectForm open={add} onClose={() => setAdd(false)} onSaved={r.reload} institutionId={b.id} />
-    <Confirm open={arch} onClose={() => setArch(false)} title={b.archivedAt ? "Restore this institution?" : "Archive this institution?"} action={b.archivedAt ? "Restore" : "Archive"} onConfirm={async () => { await api(`/institutions/${id}`, "PATCH", { archived: !b.archivedAt }); await r.reload(); }}>{b.archivedAt ? "It returns to the directory." : "It leaves the directory. Its people and history are kept, and you can restore it at any time."}</Confirm>
+    <Confirm open={arch} onClose={() => setArch(false)} title={b.archivedAt ? "Restore this institution?" : "Archive this institution?"} action={b.archivedAt ? "Restore" : "Archive"} onConfirm={async () => { await api(`/institutions/${id}`, "PATCH", { archived: !b.archivedAt }); void r.reload(); }}>{b.archivedAt ? "It returns to the directory." : "It leaves the directory. Its people and history are kept, and you can restore it at any time."}</Confirm>
   </>}</Loaded>;
 }

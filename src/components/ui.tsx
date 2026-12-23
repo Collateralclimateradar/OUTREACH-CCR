@@ -84,6 +84,10 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   const [keep, setKeep] = useState(open);
+  // While closing, keep showing what was there: the data behind it may already have changed.
+  const last = useRef({ title, children });
+  if (open) last.current = { title, children };
+  const shown = open ? { title, children } : last.current;
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -96,9 +100,9 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
     <dialog ref={ref} aria-labelledby={id} onCancel={(e) => { if (e.target !== ref.current) return; e.preventDefault(); onClose(); }} onMouseDown={(e) => { if (e.target === ref.current) onClose(); }}
       className={cx("fixed inset-x-0 bottom-0 top-auto m-0 max-h-[92dvh] w-full max-w-none overflow-hidden rounded-t-lg border border-line bg-panel p-0 md:inset-0 md:m-auto md:h-fit md:rounded-lg", wide ? "md:max-w-3xl" : "md:max-w-lg")}>
       {(open || keep) && (
-        <div className="flex max-h-[92dvh] flex-col">
-          <header className="flex items-center justify-between gap-4 px-5 pb-2 pt-4"><h2 id={id} className="font-serif text-2xl">{title}</h2><button type="button" aria-label="Close" onClick={onClose} className="-mr-2 grid size-11 place-items-center rounded-full text-silver hover:bg-raised hover:text-platinum"><X className="size-5" /></button></header>
-          <div className="overflow-y-auto px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-1">{children}</div>
+        <div inert={!open} className="flex max-h-[92dvh] flex-col">
+          <header className="flex items-center justify-between gap-4 px-5 pb-2 pt-4"><h2 id={id} className="font-serif text-2xl">{shown.title}</h2><button type="button" aria-label="Close" onClick={onClose} className="-mr-2 grid size-11 place-items-center rounded-full text-silver hover:bg-raised hover:text-platinum"><X className="size-5" /></button></header>
+          <div className="overflow-y-auto px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-1">{shown.children}</div>
         </div>
       )}
     </dialog>
