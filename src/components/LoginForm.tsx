@@ -13,7 +13,7 @@ export default function LoginForm({ setup, tokenRequired }: { setup: boolean; to
   }
   return (
     <main className="grid min-h-dvh place-items-center px-6 py-12">
-      <form onSubmit={submit} className="page-in w-full max-w-sm space-y-5">
+      <form method="post" onSubmit={submit} className="page-in w-full max-w-sm space-y-5">
         <div><h1 className="font-serif text-4xl">{setup ? "Create your account" : "Sign in"}</h1><p className="mt-2 text-silver">{setup ? "This first account owns CCR Outreach and controls its connections." : "CCR Outreach"}</p></div>
         {error && <Notice tone="bad">{error}</Notice>}
         {setup && <Field label="Your name"><Input name="name" autoComplete="name" required /></Field>}
