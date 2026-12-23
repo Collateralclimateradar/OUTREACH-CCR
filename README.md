@@ -57,6 +57,20 @@ Migrations run on every start, before the server accepts traffic. Render checks 
 
 Run one instance. Scheduled work runs inside the web service every 15 seconds. On a host that sleeps, call `POST /api/cron/tick` every minute with the header `Authorization: Bearer <CRON_SECRET>`.
 
+### Running it for free
+
+This is how the current site runs: a free Render web service with a free [Neon](https://neon.com) database.
+
+1. Create a Neon project in the same region as the web service. Choose **Connect**, turn **Connection pooling** off, and copy the connection string. Migrations need a direct connection.
+2. In Render create a free **Web Service** from the repository. Build command: `npm ci --include=dev && npm run build`. Start command: `npm start`. Health check path: `/api/health`.
+3. Under **Environment** add `DATABASE_URL`, `ENCRYPTION_KEY`, `SETUP_TOKEN` and `CRON_SECRET`.
+
+What to expect:
+
+- The site sleeps after 15 minutes without visits, and the next visit takes about a minute.
+- Campaigns and approved follow-ups are sent only while the site is awake. Anything due waits, and goes out after the next visit.
+- Render's free hours are shared by every free service in the workspace. Do not use a tool that keeps this site awake, or the other services may stop until the next month.
+
 ## Credentials
 
 Never put any of these in the code or in a message. Apollo, Snov.io and AI keys are entered in **Settings, Connections** and stored encrypted.
